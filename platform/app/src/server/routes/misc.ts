@@ -47,7 +47,7 @@ import {
   requireApiKeyPermission,
   type UnifiedAuthVariables,
 } from "~/server/api-key/auth-middleware";
-import { getApp } from "~/server/app-layer/app";
+import { getApp, tryGetApp } from "~/server/app-layer/app";
 import type { DspyStepData } from "~/server/app-layer/dspy-steps/types";
 import {
   generateTrackedEventId,
@@ -879,7 +879,7 @@ secured
 
     const code = randomUUID();
 
-    const redis = getApp().redis;
+    const redis = tryGetApp()?.redis ?? null;
     if (!redis) {
       return c.json({ error: "Redis is not available" }, 500);
     }
