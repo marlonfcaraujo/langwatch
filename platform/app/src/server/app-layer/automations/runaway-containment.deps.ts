@@ -1,11 +1,11 @@
 import { createLogger } from "@langwatch/observability";
+import type { RedisConnection } from "@langwatch/redis-client";
 import { OrganizationUserRole, type PrismaClient } from "@prisma/client";
 import { nanoid } from "nanoid";
 
 import type { ClickHouseClientResolver } from "~/server/clickhouse/clickhouseClient";
 import { sendAutomationLimitEmail } from "~/server/mailer/automationLimitEmail";
 import { resolveOrganizationId } from "~/server/organizations/resolveOrganizationId";
-import { connection } from "~/server/redis";
 import type { ProjectService } from "../projects/project.service";
 import type { EmailSuppressionService } from "./emailSuppression.service";
 import type {
@@ -48,6 +48,7 @@ function sweepExpiredClaims(now: number): void {
  * prove it owns the claim it is dropping. See `ClaimLease`.
  */
 async function claimOnce(
+  connection: RedisConnection | null,
   key: string,
   ttlSeconds: number = CLAIM_EXPIRE_SECONDS,
 ): Promise<ClaimLease | null> {
@@ -95,7 +96,10 @@ return 0
  * would then look. Each store drops the claim only while this lease still owns
  * it, which is what keeps a release from crossing into another worker's claim.
  */
-async function releaseClaim(lease: ClaimLease): Promise<void> {
+async function releaseClaim(
+  connection: RedisConnection | null,
+  lease: ClaimLease,
+): Promise<void> {
   if (connection) {
     try {
       await connection.eval(RELEASE_IF_OWNED_SCRIPT, 1, lease.key, lease.token);
@@ -122,6 +126,7 @@ export function defaultRunawayContainmentDeps({
   emailSuppressions,
   baseHost,
   resolveClickHouseClient,
+  redis,
 }: {
   prisma: PrismaClient;
   triggers: TriggerService;
@@ -129,6 +134,11 @@ export function defaultRunawayContainmentDeps({
   emailSuppressions: EmailSuppressionService;
   baseHost: string;
   resolveClickHouseClient: ClickHouseClientResolver;
+  /**
+   * The fleet-wide claim store. `null` degrades "one email per day" to "one per
+   * worker per day" rather than to none at all — see {@link claimOnce}.
+   */
+  redis: RedisConnection | null;
 }): RunawayContainmentDeps {
   return {
     countProjectTraces24h: async (projectId) => {
@@ -197,8 +207,8 @@ export function defaultRunawayContainmentDeps({
 
     sendLimitEmail: (params) => sendAutomationLimitEmail(params),
 
-    claimOnce,
-    releaseClaim,
+    claimOnce: (key, ttlSeconds) => claimOnce(redis, key, ttlSeconds),
+    releaseClaim: (lease) => releaseClaim(redis, lease),
 
     projectName: async (projectId) =>
       (await projects.getById(projectId))?.name ?? "your project",

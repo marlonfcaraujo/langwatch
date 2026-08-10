@@ -17,6 +17,7 @@ import { getLangWatchTracer } from "langwatch";
 import type { SemConvAttributes } from "langwatch/observability";
 import { isDispatchError } from "~/server/event-sourcing/queues/dispatchError";
 import { KSUID_RESOURCES } from "~/utils/constants";
+import { getApp } from "../../../app-layer/app";
 import {
   createContextFromJobData,
   getJobContextMetadata,
@@ -28,7 +29,6 @@ import {
   TenantRateTracker,
   tenantIdFromGroupId,
 } from "../../../observability/tenantRateTracker";
-import { connection } from "../../../redis";
 import {
   type ProjectStorageDestination,
   redactStorageUrisInText,
@@ -360,7 +360,7 @@ export class GroupQueueProcessor<Payload extends Record<string, unknown>>
       auditAdapter,
     } = definition;
 
-    const effectiveConnection = redisConnection ?? connection;
+    const effectiveConnection = redisConnection ?? getApp().redis;
     if (!effectiveConnection) {
       throw new ConfigurationError(
         "GroupQueueProcessor",
