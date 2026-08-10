@@ -133,4 +133,12 @@ constraint-dependencies = [
     "python-socketio>=5.16.2",  # security: python-socketio advisory (#1547)
     "bleach>=6.4.0",  # security: bleach advisory (#1494)
     "onnx>=1.22.0",  # security: onnx advisory (#1560)
+    "pillow>=12.3.0",  # security: 13 pillow advisories (decoder overflows, TiffImagePlugin DoS)
+    "gitpython>=3.1.57",  # security: 12 GitPython advisories, reached via streamlit (3.1.58 clears 6 more once it ages past the cooldown)
+    "nltk>=3.10.0",  # security: nltk advisories, reached via rouge-score
+    "jupyterlab>=4.6.2",  # security: jupyterlab advisories
+    "pyasn1>=0.6.4",  # security: pyasn1 advisories, via pyasn1-modules/ldap3/rsa
+    "aiohttp>=3.14.3",  # security: aiohttp advisories
+    "pi-heif>=1.3.0",  # security: pi-heif advisory, via unstructured
+    "cryptography>=50.0.0",  # security: cryptography advisory
 ]
