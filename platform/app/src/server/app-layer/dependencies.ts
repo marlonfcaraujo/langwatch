@@ -59,6 +59,7 @@ import type { BlobStoreService } from "./ops/blob-store.service";
 import type { EventExplorerService } from "./ops/event-explorer.service";
 import type { ManagerExplorerService } from "./ops/manager-explorer.service";
 import type { OpsMetricsCollector } from "./ops/metrics-collector";
+import type { OpsSnapshotReader } from "./ops/snapshot/snapshot-reader";
 import type { QueueService } from "./ops/queue.service";
 import type { ReplayService } from "./ops/replay.service";
 import type { SchedulerOpsService } from "./ops/scheduler-ops.service";
@@ -102,7 +103,13 @@ export interface OpsDependencies {
   managerExplorer: ManagerExplorerService;
   replay: ReplayService;
   blobStore: BlobStoreService;
+  /**
+   * The lease-elected snapshot writer. Present on every pod that can reach
+   * Redis, but only scans on the pod currently holding the lease (ADR-090).
+   */
   metricsCollector: OpsMetricsCollector | null;
+  /** Serves the shared snapshot to this pod's dashboard subscribers. */
+  snapshotReader: OpsSnapshotReader | null;
 }
 
 export interface AppDependencies {
