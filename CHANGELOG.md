@@ -1,5 +1,56 @@
 # Changelog
 
+## [4.0.0](https://github.com/langwatch/langwatch/compare/langwatch@v3.12.0...langwatch@v4.0.0) (2026-08-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sdk-go:** the provider middlewares now capture input and output content by default (langwatch.DataCaptureAll), and the opt-in WithCaptureInput() / WithCaptureOutput() options are removed. An existing user who upgrades without passing WithDataCapture will begin exporting full prompts and completions, which routinely contain end-user PII. Opt out with WithDataCapture(langwatch.DataCaptureNone).
+
+### Features
+
+* **automations:** retention, overflow aggregation and plan-tiered action ceilings for the process manager ([#6754](https://github.com/langwatch/langwatch/issues/6754)) ([811b38e](https://github.com/langwatch/langwatch/commit/811b38ee55c328e4d0b8efe3b526e233b6d95932))
+* **billing:** collect annual event overage during the year via billing thresholds ([#6609](https://github.com/langwatch/langwatch/issues/6609)) ([ef57d0e](https://github.com/langwatch/langwatch/commit/ef57d0e65cd754204eaad7676d80b70d4cc4e0ff))
+* **coding-agent:** bring the pull requests page to GitHub parity with sorting, search, date filter and numbered pagination ([#6773](https://github.com/langwatch/langwatch/issues/6773)) ([81d539c](https://github.com/langwatch/langwatch/commit/81d539c649ae00531b058cf18fe59b7d7756d4a6))
+* **gateway:** view traces from a virtual key, and teams/projects management in both SDKs ([#6807](https://github.com/langwatch/langwatch/issues/6807)) ([2c55fe3](https://github.com/langwatch/langwatch/commit/2c55fe30ee1dbd89fd2877cede5af645fe49889e))
+* **management-api:** full management API surface with CLI, SCIM reference and self-hosted provisioning ([#6720](https://github.com/langwatch/langwatch/issues/6720)) ([5ebf89d](https://github.com/langwatch/langwatch/commit/5ebf89d6f474590f81fbb5c72d2c64dfcf653a53))
+* **otlp:** serve the paths a misconfigured exporter posts to ([#6822](https://github.com/langwatch/langwatch/issues/6822)) ([a78fd16](https://github.com/langwatch/langwatch/commit/a78fd16a667f059da8c3af4e164f8de7d5a100c9))
+* **scenarios:** prompt-agent input binding + judge transport (Simulations P0, [#6594](https://github.com/langwatch/langwatch/issues/6594)) ([#6607](https://github.com/langwatch/langwatch/issues/6607)) ([964fe4f](https://github.com/langwatch/langwatch/commit/964fe4f524f8254396710e29363c5a4174cea724))
+* **sdk-go:** native instrumentations, REST client, and gen_ai-first telemetry ([#4998](https://github.com/langwatch/langwatch/issues/4998)) ([893de7f](https://github.com/langwatch/langwatch/commit/893de7f740d56517ab835ece936b609bf6c81a11))
+* **stored-objects:** sign in to Azure Blob without a shared account key ([#6181](https://github.com/langwatch/langwatch/issues/6181)) ([fbb6c36](https://github.com/langwatch/langwatch/commit/fbb6c369955bb6fd75d6544e0bec5edd52b3dd76))
+
+
+### Bug Fixes
+
+* **analytics:** keep Attributes-backed metrics in scope in the dedup CTE ([#6819](https://github.com/langwatch/langwatch/issues/6819)) ([b262f98](https://github.com/langwatch/langwatch/commit/b262f98a82c773afea11fe188933c6d6667cfd36))
+* **clickhouse:** three audit defects — dropped EventVersion, decimal money sums, unbounded events read ([#6627](https://github.com/langwatch/langwatch/issues/6627)) ([984dd6d](https://github.com/langwatch/langwatch/commit/984dd6d3dddef5d053a99698544d6422feebbf23))
+* **cli:** drop billing and cadence wording from wrapper prompts ([#6760](https://github.com/langwatch/langwatch/issues/6760)) ([39cb437](https://github.com/langwatch/langwatch/commit/39cb4377636cd2f8523afda7bc2fd0d1d81df9be))
+* **evaluations:** stop display and export surfaces from inventing verdicts (no-verdict family) ([#6839](https://github.com/langwatch/langwatch/issues/6839)) ([15c56f3](https://github.com/langwatch/langwatch/commit/15c56f3e666668b8fd842b5a177d538a7dd95ba6))
+* **licensing:** an enterprise plan carries its entitlements however it was resolved ([#6847](https://github.com/langwatch/langwatch/issues/6847)) ([334219b](https://github.com/langwatch/langwatch/commit/334219b5a9000dc9a3e41966ae2912901b7222df))
+* **mcp:** make /sse transport work across replicas and harden the OAuth path ([#6860](https://github.com/langwatch/langwatch/issues/6860)) ([1c0b060](https://github.com/langwatch/langwatch/commit/1c0b060fc2fca6f105442229db969e5ac2723fd0))
+* **observability:** let a gateway log join its trace, and a JS log name its build ([#6702](https://github.com/langwatch/langwatch/issues/6702)) ([23bdcad](https://github.com/langwatch/langwatch/commit/23bdcad87635e6d23b5f4d7764d313b28525ddb7))
+* **observability:** make the prod error signal mean something ([#6687](https://github.com/langwatch/langwatch/issues/6687)) ([8f9a39b](https://github.com/langwatch/langwatch/commit/8f9a39b352853212f6a25065da5c72e29f80cdef))
+* **ops:** publish the pending-drift metric so every collector reports the same figure ([#4703](https://github.com/langwatch/langwatch/issues/4703)) ([#6669](https://github.com/langwatch/langwatch/issues/6669)) ([78432b6](https://github.com/langwatch/langwatch/commit/78432b6cec894aaa0e7266b08399ab00fb307473))
+* **scenarios:** never show a runner crash dump as the run's verdict ([#6817](https://github.com/langwatch/langwatch/issues/6817)) ([d7f04d1](https://github.com/langwatch/langwatch/commit/d7f04d1026f869529484998b599ddc6633acb814))
+* **scenarios:** retry judge tool calls with reasoning off on provider rejection ([#6714](https://github.com/langwatch/langwatch/issues/6714)) ([2a8309d](https://github.com/langwatch/langwatch/commit/2a8309d2e73bccaa3f2a9ecce491b02f4fb8fc37))
+* ship the ADR-069 R2 producer flip and bound the graph-trigger query that was killing workers ([#6814](https://github.com/langwatch/langwatch/issues/6814)) ([60b37f2](https://github.com/langwatch/langwatch/commit/60b37f2f7f75a8b32312b954563248f616605b26))
+* **tests:** repair mock specifiers that silently resolved to nothing ([#6586](https://github.com/langwatch/langwatch/issues/6586)) ([0c378d2](https://github.com/langwatch/langwatch/commit/0c378d2d1f7d6356b0713e03f75f615dad6cd6cc))
+* **trace-processing:** fold the trace-side correlation appends ([#6827](https://github.com/langwatch/langwatch/issues/6827)) ([a098b46](https://github.com/langwatch/langwatch/commit/a098b469d84e32143af87272c78625c93fb4c9fd))
+* **traces:** reject pageOffset, and pin the updated-axis scroll to a snapshot ([#6812](https://github.com/langwatch/langwatch/issues/6812)) ([e490008](https://github.com/langwatch/langwatch/commit/e49000891dbd58fe0e033230dfc83c380e1b1615))
+* **traces:** stop a deleted span reaching the dataset, and show removals where the reader can see them ([#6855](https://github.com/langwatch/langwatch/issues/6855)) ([62418fb](https://github.com/langwatch/langwatch/commit/62418fb8b1549c1a3515eb56bbb082ce6f15a4cf))
+* **typescript-sdk:** stop the observability SDK exiting its host on a signal ([#6826](https://github.com/langwatch/langwatch/issues/6826)) ([7a4a8b8](https://github.com/langwatch/langwatch/commit/7a4a8b80398b234d4f040a78eb5b9760f6ce308b))
+* **workers:** drain the queue before closing ClickHouse on shutdown ([#6825](https://github.com/langwatch/langwatch/issues/6825)) ([78621a7](https://github.com/langwatch/langwatch/commit/78621a74586d55c3e470386cbd4b6a776e793bae))
+
+
+### Documentation
+
+* **adr:** events are appended, staged payloads are plain DTOs (ADR-089) ([#6626](https://github.com/langwatch/langwatch/issues/6626)) ([53169a4](https://github.com/langwatch/langwatch/commit/53169a44af03808447434ade52f6a863ec5f7c26))
+
+
+### Code Refactoring
+
+* **billing:** route webhook notifications through a bestEffort wrapper ([#5591](https://github.com/langwatch/langwatch/issues/5591)) ([#6573](https://github.com/langwatch/langwatch/issues/6573)) ([b22c14f](https://github.com/langwatch/langwatch/commit/b22c14f73789eeaa2915a1e375874aa0047178cf))
+
 ## [3.12.0](https://github.com/langwatch/langwatch/compare/langwatch@v3.11.0...langwatch@v3.12.0) (2026-08-10)
 
 

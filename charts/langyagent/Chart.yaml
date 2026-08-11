@@ -6,8 +6,8 @@ description: >-
   credential injection. Internal-only service consumed by the LangWatch control
   plane.
 type: application
-version: 3.12.0
-appVersion: 3.12.0
+version: 4.0.0
+appVersion: 4.0.0
 keywords:
   - langwatch
   - langy
